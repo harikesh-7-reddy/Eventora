@@ -8,8 +8,9 @@ from fastapi.staticfiles import StaticFiles
 from .auth import AuthService
 from .db import Database
 from .errors import DomainError
-from .schemas import Register, Login, EventInput, SeatInput, Money
+from .schemas import Register, Login, EventInput, SeatInput, Money, BookingInput
 from .events import EventService, utc_now
+from .bookings import BookingService
 from pydantic import AwareDatetime
 
 
@@ -21,6 +22,7 @@ def create_app(db_path, secret, clock=None):
     auth = AuthService(db,secret)
     app.state.db, app.state.auth = db, auth
     event_service = EventService(db,clock or utc_now)
+    booking_service = BookingService(db,clock or utc_now)
     bearer = HTTPBearer(auto_error=False)
 
     @app.exception_handler(DomainError)
@@ -69,6 +71,18 @@ def create_app(db_path, secret, clock=None):
     @app.post('/api/events/{event_id}/add-seats')
     def add_seats(event_id:int,body:SeatInput,user=Depends(admin)):
         return event_service.add_seats(event_id,body.seats)
+
+    @app.post('/api/events/{event_id}/book',status_code=201)
+    def book(event_id:int,body:BookingInput,user=Depends(current_user)):
+        return booking_service.book(user['id'],event_id,body.tickets)
+
+    @app.get('/api/bookings/me')
+    def my_bookings(user=Depends(current_user)):
+        return booking_service.mine(user['id'])
+
+    @app.post('/api/bookings/{booking_id}/cancel')
+    def cancel(booking_id:int,user=Depends(current_user)):
+        return booking_service.cancel(user['id'],booking_id)
 
     return app
 
