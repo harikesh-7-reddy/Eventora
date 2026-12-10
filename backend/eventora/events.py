@@ -9,6 +9,10 @@ def utc_now():
     return datetime.now(timezone.utc)
 
 
+def event_has_started(event, now):
+    return event['starts_at'] <= utc_text(now)
+
+
 def utc_text(value):
     return value.astimezone(timezone.utc).isoformat(timespec='microseconds')
 
