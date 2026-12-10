@@ -1,14 +1,16 @@
 """HTTP boundary: validation, authorization and route wiring."""
 from pathlib import Path
 import os
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Response
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from .auth import AuthService
 from .db import Database
 from .errors import DomainError
-from .schemas import Register, Login
+from .schemas import Register, Login, EventInput, SeatInput, Money
+from .events import EventService, utc_now
+from pydantic import AwareDatetime
 
 
 def create_app(db_path, secret, clock=None):
@@ -18,6 +20,7 @@ def create_app(db_path, secret, clock=None):
     db = Database(db_path)
     auth = AuthService(db,secret)
     app.state.db, app.state.auth = db, auth
+    event_service = EventService(db,clock or utc_now)
     bearer = HTTPBearer(auto_error=False)
 
     @app.exception_handler(DomainError)
@@ -44,7 +47,28 @@ def create_app(db_path, secret, clock=None):
 
     @app.get('/api/events')
     def events(user=Depends(current_user)):
-        return []
+        return event_service.list()
+
+    @app.get('/api/events/search')
+    def search(name:str|None=None,venue:str|None=None,category:str|None=None,from_date:AwareDatetime|None=None,to_date:AwareDatetime|None=None,min_price:Money|None=None,max_price:Money|None=None,user=Depends(current_user)):
+        return event_service.list(name,venue,category,from_date,to_date,min_price,max_price)
+
+    @app.post('/api/events',status_code=201)
+    def create_event(body:EventInput,user=Depends(admin)):
+        return event_service.create(body)
+
+    @app.put('/api/events/{event_id}')
+    def update_event(event_id:int,body:EventInput,user=Depends(admin)):
+        return event_service.update(event_id,body)
+
+    @app.delete('/api/events/{event_id}',status_code=204)
+    def delete_event(event_id:int,user=Depends(admin)):
+        event_service.delete(event_id)
+        return Response(status_code=204)
+
+    @app.post('/api/events/{event_id}/add-seats')
+    def add_seats(event_id:int,body:SeatInput,user=Depends(admin)):
+        return event_service.add_seats(event_id,body.seats)
 
     return app
 

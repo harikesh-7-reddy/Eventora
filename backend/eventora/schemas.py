@@ -10,3 +10,27 @@ class Register(RequestModel):
 class Login(RequestModel):
     email: EmailStr
     password: str = Field(min_length=1,max_length=128)
+
+from datetime import datetime
+from decimal import Decimal
+from typing import Annotated
+from pydantic import AwareDatetime
+
+Money = Annotated[Decimal, Field(ge=0, le=10000000, max_digits=10, decimal_places=2)]
+SeatCount = Annotated[StrictInt, Field(ge=0, le=10000000)]
+PositiveCount = Annotated[StrictInt, Field(ge=1, le=10000000)]
+
+class EventInput(RequestModel):
+    event_code: str = Field(min_length=1,max_length=64,pattern=r'^[A-Za-z0-9_-]+$')
+    name: str = Field(min_length=1,max_length=150)
+    venue: str = Field(min_length=1,max_length=150)
+    category: str = Field(min_length=1,max_length=50)
+    starts_at: AwareDatetime
+    ticket_price: Money
+    seats_available: SeatCount
+
+class SeatInput(RequestModel):
+    seats: PositiveCount
+
+class BookingInput(RequestModel):
+    tickets: PositiveCount
