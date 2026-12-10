@@ -20,14 +20,19 @@ Money = Annotated[Decimal, Field(ge=0, le=10000000, max_digits=10, decimal_place
 SeatCount = Annotated[StrictInt, Field(ge=0, le=10000000)]
 PositiveCount = Annotated[StrictInt, Field(ge=1, le=10000000)]
 
-class EventInput(RequestModel):
+class EventDetails(RequestModel):
     event_code: str = Field(min_length=1,max_length=64,pattern=r'^[A-Za-z0-9_-]+$')
     name: str = Field(min_length=1,max_length=150)
     venue: str = Field(min_length=1,max_length=150)
     category: str = Field(min_length=1,max_length=50)
     starts_at: AwareDatetime
     ticket_price: Money
+
+class EventInput(EventDetails):
     seats_available: SeatCount
+
+class EventUpdate(EventDetails):
+    seats_available: SeatCount | None = None
 
 class SeatInput(RequestModel):
     seats: PositiveCount

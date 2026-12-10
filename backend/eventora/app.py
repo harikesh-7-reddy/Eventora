@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from .auth import AuthService
 from .db import Database
 from .errors import DomainError
-from .schemas import Register, Login, EventInput, SeatInput, Money, BookingInput
+from .schemas import Register, Login, EventInput, EventUpdate, SeatInput, Money, BookingInput
 from .events import EventService, utc_now
 from .bookings import BookingService
 from pydantic import AwareDatetime
@@ -60,7 +60,7 @@ def create_app(db_path, secret, clock=None):
         return event_service.create(body)
 
     @app.put('/api/events/{event_id}')
-    def update_event(event_id:int,body:EventInput,user=Depends(admin)):
+    def update_event(event_id:int,body:EventUpdate,user=Depends(admin)):
         return event_service.update(event_id,body)
 
     @app.delete('/api/events/{event_id}',status_code=204)

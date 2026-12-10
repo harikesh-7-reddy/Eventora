@@ -38,12 +38,12 @@ class EventService:
 
     @staticmethod
     def values(body):
-        return (body.event_code.upper(),body.name,body.venue,body.category.lower(),utc_text(body.starts_at),int(body.ticket_price*100),body.seats_available)
+        return (body.event_code.upper(),body.name,body.venue,body.category.lower(),utc_text(body.starts_at),int(body.ticket_price*100))
 
     def create(self,body):
         try:
             with self.db.connect(write=True) as conn:
-                cur=conn.execute('INSERT INTO events(event_code,name,venue,category,starts_at,price_cents,seats_available) VALUES (?,?,?,?,?,?,?)',self.values(body))
+                cur=conn.execute('INSERT INTO events(event_code,name,venue,category,starts_at,price_cents,seats_available) VALUES (?,?,?,?,?,?,?)',self.values(body)+(body.seats_available,))
                 return event_view(get_event(conn,cur.lastrowid))
         except sqlite3.IntegrityError as exc:
             raise DomainError(409,'Event code already exists.') from exc
@@ -51,8 +51,9 @@ class EventService:
     def update(self,event_id,body):
         try:
             with self.db.connect(write=True) as conn:
-                get_event(conn,event_id)
-                conn.execute('UPDATE events SET event_code=?,name=?,venue=?,category=?,starts_at=?,price_cents=?,seats_available=? WHERE id=?',self.values(body)+(event_id,))
+                existing = get_event(conn,event_id)
+                seats = existing['seats_available'] if body.seats_available is None else body.seats_available
+                conn.execute('UPDATE events SET event_code=?,name=?,venue=?,category=?,starts_at=?,price_cents=?,seats_available=? WHERE id=?',self.values(body)+(seats,event_id,))
                 return event_view(get_event(conn,event_id))
         except sqlite3.IntegrityError as exc:
             raise DomainError(409,'Event code already exists.') from exc
