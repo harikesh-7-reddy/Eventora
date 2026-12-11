@@ -76,6 +76,14 @@ class EventService:
             conn.execute('UPDATE events SET seats_available=seats_available+? WHERE id=?',(seats,event_id))
             return event_view(get_event(conn,event_id))
 
+    def remove_seats(self,event_id,seats):
+        with self.db.connect(write=True) as conn:
+            event = get_event(conn,event_id)
+            if seats > event['seats_available']:
+                raise DomainError(409,'Not enough available seats to remove. Confirmed bookings cannot be removed.')
+            conn.execute('UPDATE events SET seats_available=seats_available-? WHERE id=?',(seats,event_id))
+            return event_view(get_event(conn,event_id))
+
     def list(self,name=None,venue=None,category=None,from_date=None,to_date=None,min_price=None,max_price=None):
         if from_date and to_date and from_date>to_date:
             raise DomainError(422,'Start date must be before end date.')

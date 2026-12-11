@@ -72,6 +72,10 @@ def create_app(db_path, secret, clock=None):
     def add_seats(event_id:int,body:SeatInput,user=Depends(admin)):
         return event_service.add_seats(event_id,body.seats)
 
+    @app.post('/api/events/{event_id}/remove-seats')
+    def remove_seats(event_id:int,body:SeatInput,user=Depends(admin)):
+        return event_service.remove_seats(event_id,body.seats)
+
     @app.post('/api/events/{event_id}/book',status_code=201)
     def book(event_id:int,body:BookingInput,user=Depends(current_user)):
         return booking_service.book(user['id'],event_id,body.tickets)
