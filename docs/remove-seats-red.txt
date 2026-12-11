@@ -1,0 +1,250 @@
+FFFFFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+________ test_remove_only_unbooked_seats_and_restore_cancelled_tickets _________
+
+client = <starlette.testclient.TestClient object at 0x7fba72f163c0>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk3LCJleHAiOjE3OTcwMD...it7jPDC2zExhuk7Ay4c9d-jc8'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+
+    def test_remove_only_unbooked_seats_and_restore_cancelled_tickets(client, capacity):
+        admin, buyer, event = capacity
+        booking = book(client, buyer, event, 2).json()
+        response = remove(client, admin, event, 3)
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_remove_seats.py:29: AssertionError
+______________ test_invalid_removal_leaves_inventory_unchanged[0] ______________
+
+client = <starlette.testclient.TestClient object at 0x7fba803e25d0>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk3LCJleHAiOjE3OTcwMD...it7jPDC2zExhuk7Ay4c9d-jc8'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+quantity = 0
+
+    @pytest.mark.parametrize('quantity', [0, -1, 1.5, True, '2', None, 10000001])
+    def test_invalid_removal_leaves_inventory_unchanged(client, capacity, quantity):
+        admin, _, event = capacity
+>       assert remove(client, admin, event, quantity).status_code == 422
+E       AssertionError: assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba803e25d0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk3LCJleHAiOjE3OTcwMDQ4OTcsImlzcyI6ImV2ZW50b3JhIn0.KGeIHxOnOjSXoJxgkWEfwM1Su2Xr3f9U3WBJtdrFFAM'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, 0)
+
+tests/test_remove_seats.py:40: AssertionError
+_____________ test_invalid_removal_leaves_inventory_unchanged[-1] ______________
+
+client = <starlette.testclient.TestClient object at 0x7fba804b0cd0>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk3LCJleHAiOjE3OTcwMD...cVonD_JNI73N_y3EsD7zQasvs'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+quantity = -1
+
+    @pytest.mark.parametrize('quantity', [0, -1, 1.5, True, '2', None, 10000001])
+    def test_invalid_removal_leaves_inventory_unchanged(client, capacity, quantity):
+        admin, _, event = capacity
+>       assert remove(client, admin, event, quantity).status_code == 422
+E       AssertionError: assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba804b0cd0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk3LCJleHAiOjE3OTcwMDQ4OTcsImlzcyI6ImV2ZW50b3JhIn0.KGeIHxOnOjSXoJxgkWEfwM1Su2Xr3f9U3WBJtdrFFAM'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, -1)
+
+tests/test_remove_seats.py:40: AssertionError
+_____________ test_invalid_removal_leaves_inventory_unchanged[1.5] _____________
+
+client = <starlette.testclient.TestClient object at 0x7fba8048cb00>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk4LCJleHAiOjE3OTcwMD...cVonD_JNI73N_y3EsD7zQasvs'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+quantity = 1.5
+
+    @pytest.mark.parametrize('quantity', [0, -1, 1.5, True, '2', None, 10000001])
+    def test_invalid_removal_leaves_inventory_unchanged(client, capacity, quantity):
+        admin, _, event = capacity
+>       assert remove(client, admin, event, quantity).status_code == 422
+E       AssertionError: assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba8048cb00>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk4LCJleHAiOjE3OTcwMDQ4OTgsImlzcyI6ImV2ZW50b3JhIn0.mGVBdWAbLtiF5RzhqeWU_OjSmp4PuuOUBvBLPHgGjw4'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, 1.5)
+
+tests/test_remove_seats.py:40: AssertionError
+____________ test_invalid_removal_leaves_inventory_unchanged[True] _____________
+
+client = <starlette.testclient.TestClient object at 0x7fba8031f950>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk4LCJleHAiOjE3OTcwMD...cVonD_JNI73N_y3EsD7zQasvs'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+quantity = True
+
+    @pytest.mark.parametrize('quantity', [0, -1, 1.5, True, '2', None, 10000001])
+    def test_invalid_removal_leaves_inventory_unchanged(client, capacity, quantity):
+        admin, _, event = capacity
+>       assert remove(client, admin, event, quantity).status_code == 422
+E       AssertionError: assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba8031f950>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk4LCJleHAiOjE3OTcwMDQ4OTgsImlzcyI6ImV2ZW50b3JhIn0.mGVBdWAbLtiF5RzhqeWU_OjSmp4PuuOUBvBLPHgGjw4'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, True)
+
+tests/test_remove_seats.py:40: AssertionError
+______________ test_invalid_removal_leaves_inventory_unchanged[2] ______________
+
+client = <starlette.testclient.TestClient object at 0x7fba8032be30>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk5LCJleHAiOjE3OTcwMD...448NDIN1uP0cLww0iiUODIclQ'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+quantity = '2'
+
+    @pytest.mark.parametrize('quantity', [0, -1, 1.5, True, '2', None, 10000001])
+    def test_invalid_removal_leaves_inventory_unchanged(client, capacity, quantity):
+        admin, _, event = capacity
+>       assert remove(client, admin, event, quantity).status_code == 422
+E       AssertionError: assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba8032be30>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk5LCJleHAiOjE3OTcwMDQ4OTksImlzcyI6ImV2ZW50b3JhIn0.UiGhWYEjV3r9vJmjLO_KaS4bfB0cenYvwYbyKMsdq_4'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, '2')
+
+tests/test_remove_seats.py:40: AssertionError
+____________ test_invalid_removal_leaves_inventory_unchanged[None] _____________
+
+client = <starlette.testclient.TestClient object at 0x7fba8030d260>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk5LCJleHAiOjE3OTcwMD...448NDIN1uP0cLww0iiUODIclQ'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+quantity = None
+
+    @pytest.mark.parametrize('quantity', [0, -1, 1.5, True, '2', None, 10000001])
+    def test_invalid_removal_leaves_inventory_unchanged(client, capacity, quantity):
+        admin, _, event = capacity
+>       assert remove(client, admin, event, quantity).status_code == 422
+E       AssertionError: assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba8030d260>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk5LCJleHAiOjE3OTcwMDQ4OTksImlzcyI6ImV2ZW50b3JhIn0.UiGhWYEjV3r9vJmjLO_KaS4bfB0cenYvwYbyKMsdq_4'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, None)
+
+tests/test_remove_seats.py:40: AssertionError
+__________ test_invalid_removal_leaves_inventory_unchanged[10000001] ___________
+
+client = <starlette.testclient.TestClient object at 0x7fba80374490>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk5LCJleHAiOjE3OTcwMD...448NDIN1uP0cLww0iiUODIclQ'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+quantity = 10000001
+
+    @pytest.mark.parametrize('quantity', [0, -1, 1.5, True, '2', None, 10000001])
+    def test_invalid_removal_leaves_inventory_unchanged(client, capacity, quantity):
+        admin, _, event = capacity
+>       assert remove(client, admin, event, quantity).status_code == 422
+E       AssertionError: assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba80374490>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk5LCJleHAiOjE3OTcwMDQ4OTksImlzcyI6ImV2ZW50b3JhIn0.UiGhWYEjV3r9vJmjLO_KaS4bfB0cenYvwYbyKMsdq_4'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, 10000001)
+
+tests/test_remove_seats.py:40: AssertionError
+________________ test_removal_requires_admin_and_existing_event ________________
+
+client = <starlette.testclient.TestClient object at 0x7fba80376f10>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3NzAwLCJleHAiOjE3OTcwMD...gyp7783K8Ln3nJndZFTZSiDyQ'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+
+    def test_removal_requires_admin_and_existing_event(client, capacity):
+        admin, buyer, event = capacity
+>       assert remove(client, buyer, event, 1).status_code == 403
+E       AssertionError: assert 404 == 403
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba80376f10>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiaWF0IjoxNzk2OTk3NzAwLCJleHAiOjE3OTcwMDQ5MDAsImlzcyI6ImV2ZW50b3JhIn0.FMcINfGOmMEAbPrfSAgyp7783K8Ln3nJndZFTZSiDyQ'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, 1)
+
+tests/test_remove_seats.py:46: AssertionError
+_________________ test_over_removal_does_not_change_inventory __________________
+
+client = <starlette.testclient.TestClient object at 0x7fba732c88d0>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3NzAwLCJleHAiOjE3OTcwMD...gyp7783K8Ln3nJndZFTZSiDyQ'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+
+    def test_over_removal_does_not_change_inventory(client, capacity):
+        admin, _, event = capacity
+        response = remove(client, admin, event, 6)
+>       assert response.status_code == 409
+E       assert 404 == 409
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_remove_seats.py:57: AssertionError
+________________ test_booking_and_removal_compete_for_last_seat ________________
+
+client = <starlette.testclient.TestClient object at 0x7fba732ca250>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3NzAxLCJleHAiOjE3OTcwMD...7CLOY1KSlB64UsCR43w9H_lcI'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+
+    def test_booking_and_removal_compete_for_last_seat(client, capacity):
+        admin, buyer, _ = capacity
+        event = make_event(client, admin, event_code='LAST', seats_available=1)
+        ready = Barrier(2, timeout=5)
+    
+        def purchase():
+            ready.wait()
+            return book(client, buyer, event, 1)
+    
+        def reduce_capacity():
+            ready.wait()
+            return remove(client, admin, event, 1)
+    
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            purchase_job = pool.submit(purchase)
+            removal_job = pool.submit(reduce_capacity)
+            purchase_result, removal_result = purchase_job.result(), removal_job.result()
+>       assert (purchase_result.status_code, removal_result.status_code) in [(201, 409), (409, 200)]
+E       assert (201, 404) in [(201, 409), (409, 200)]
+
+tests/test_remove_seats.py:79: AssertionError
+____________ test_parallel_removals_cannot_make_inventory_negative _____________
+
+client = <starlette.testclient.TestClient object at 0x7fba732cbbd0>
+capacity = ({'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3NzAxLCJleHAiOjE3OTcwMD...7CLOY1KSlB64UsCR43w9H_lcI'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...})
+
+    def test_parallel_removals_cannot_make_inventory_negative(client, capacity):
+        admin, _, event = capacity
+        ready = Barrier(2, timeout=5)
+    
+        def reduce_capacity(_):
+            ready.wait()
+            return remove(client, admin, event, 4)
+    
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(reduce_capacity, range(2)))
+>       assert sorted(r.status_code for r in results) == [200, 409]
+E       assert [404, 404] == [200, 409]
+E         
+E         At index 0 diff: 404 != 200
+E         
+E         Full diff:
+E           [
+E         -     200,
+E         -     409,
+E         ?       ^
+E         +     404,
+E         ?       ^
+E         +     404,
+E           ]
+
+tests/test_remove_seats.py:95: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_remove_seats.py::test_remove_only_unbooked_seats_and_restore_cancelled_tickets - AssertionError: {"detail":"Not Found"}
+assert 404 == 200
+ +  where 404 = <Response [404 Not Found]>.status_code
+FAILED tests/test_remove_seats.py::test_invalid_removal_leaves_inventory_unchanged[0] - AssertionError: assert 404 == 422
+ +  where 404 = <Response [404 Not Found]>.status_code
+ +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba803e25d0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk3LCJleHAiOjE3OTcwMDQ4OTcsImlzcyI6ImV2ZW50b3JhIn0.KGeIHxOnOjSXoJxgkWEfwM1Su2Xr3f9U3WBJtdrFFAM'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, 0)
+FAILED tests/test_remove_seats.py::test_invalid_removal_leaves_inventory_unchanged[-1] - AssertionError: assert 404 == 422
+ +  where 404 = <Response [404 Not Found]>.status_code
+ +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba804b0cd0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk3LCJleHAiOjE3OTcwMDQ4OTcsImlzcyI6ImV2ZW50b3JhIn0.KGeIHxOnOjSXoJxgkWEfwM1Su2Xr3f9U3WBJtdrFFAM'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, -1)
+FAILED tests/test_remove_seats.py::test_invalid_removal_leaves_inventory_unchanged[1.5] - AssertionError: assert 404 == 422
+ +  where 404 = <Response [404 Not Found]>.status_code
+ +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba8048cb00>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk4LCJleHAiOjE3OTcwMDQ4OTgsImlzcyI6ImV2ZW50b3JhIn0.mGVBdWAbLtiF5RzhqeWU_OjSmp4PuuOUBvBLPHgGjw4'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, 1.5)
+FAILED tests/test_remove_seats.py::test_invalid_removal_leaves_inventory_unchanged[True] - AssertionError: assert 404 == 422
+ +  where 404 = <Response [404 Not Found]>.status_code
+ +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba8031f950>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk4LCJleHAiOjE3OTcwMDQ4OTgsImlzcyI6ImV2ZW50b3JhIn0.mGVBdWAbLtiF5RzhqeWU_OjSmp4PuuOUBvBLPHgGjw4'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, True)
+FAILED tests/test_remove_seats.py::test_invalid_removal_leaves_inventory_unchanged[2] - AssertionError: assert 404 == 422
+ +  where 404 = <Response [404 Not Found]>.status_code
+ +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba8032be30>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk5LCJleHAiOjE3OTcwMDQ4OTksImlzcyI6ImV2ZW50b3JhIn0.UiGhWYEjV3r9vJmjLO_KaS4bfB0cenYvwYbyKMsdq_4'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, '2')
+FAILED tests/test_remove_seats.py::test_invalid_removal_leaves_inventory_unchanged[None] - AssertionError: assert 404 == 422
+ +  where 404 = <Response [404 Not Found]>.status_code
+ +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba8030d260>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk5LCJleHAiOjE3OTcwMDQ4OTksImlzcyI6ImV2ZW50b3JhIn0.UiGhWYEjV3r9vJmjLO_KaS4bfB0cenYvwYbyKMsdq_4'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, None)
+FAILED tests/test_remove_seats.py::test_invalid_removal_leaves_inventory_unchanged[10000001] - AssertionError: assert 404 == 422
+ +  where 404 = <Response [404 Not Found]>.status_code
+ +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba80374490>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaWF0IjoxNzk2OTk3Njk5LCJleHAiOjE3OTcwMDQ4OTksImlzcyI6ImV2ZW50b3JhIn0.UiGhWYEjV3r9vJmjLO_KaS4bfB0cenYvwYbyKMsdq_4'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, 10000001)
+FAILED tests/test_remove_seats.py::test_removal_requires_admin_and_existing_event - AssertionError: assert 404 == 403
+ +  where 404 = <Response [404 Not Found]>.status_code
+ +    where <Response [404 Not Found]> = remove(<starlette.testclient.TestClient object at 0x7fba80376f10>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiaWF0IjoxNzk2OTk3NzAwLCJleHAiOjE3OTcwMDQ5MDAsImlzcyI6ImV2ZW50b3JhIn0.FMcINfGOmMEAbPrfSAgyp7783K8Ln3nJndZFTZSiDyQ'}, {'category': 'concert', 'event_code': 'MUSIC-01', 'id': 1, 'name': 'Music Festival', ...}, 1)
+FAILED tests/test_remove_seats.py::test_over_removal_does_not_change_inventory - assert 404 == 409
+ +  where 404 = <Response [404 Not Found]>.status_code
+FAILED tests/test_remove_seats.py::test_booking_and_removal_compete_for_last_seat - assert (201, 404) in [(201, 409), (409, 200)]
+FAILED tests/test_remove_seats.py::test_parallel_removals_cannot_make_inventory_negative - assert [404, 404] == [200, 409]
+  
+  At index 0 diff: 404 != 200
+  
+  Full diff:
+    [
+  -     200,
+  -     409,
+  ?       ^
+  +     404,
+  ?       ^
+  +     404,
+    ]
+12 failed in 4.88s

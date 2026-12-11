@@ -49,3 +49,12 @@ Screenshots are real captures from that harness. The actual React 18 package ins
 ## Scope and known limitations
 
 No load benchmark, penetration test, hosted deployment, payment integration, email notifications or multi-instance production deployment was performed. SQLite concurrency was tested for competing requests, not high-volume throughput. The project is intended as a local kata implementation, not an audited production ticketing system. The test report should be updated with the applicant's local test results before submission.
+
+## Seat-removal upgrade (11 December 2026)
+
+- Red: all 12 newly added API tests failed before the remove-seats route existed.
+- Green: all 12 passed after the backend implementation.
+- Full regression: 42 backend tests passed, 96% statement coverage; 5 existing frontend helper tests passed.
+- New tests cover removal of unbooked inventory, zero remaining seats, preserved confirmed bookings, restoration after cancellation, invalid input, authorization, missing/deleted events, excessive removal, simultaneous booking versus removal of the final seat, and competing removals.
+- Frontend JavaScript syntax check passed. The updated React admin UI was not run in a browser in this upgrade environment; the prior screenshots show the old UI. Rebuild locally, manually verify Add seats and Remove seats, and refresh the admin screenshot before submission.
+- Raw logs: [red](remove-seats-red.txt), [green](remove-seats-green.txt), [full backend regression](backend-tests.txt), [frontend helper tests](frontend-tests.txt).

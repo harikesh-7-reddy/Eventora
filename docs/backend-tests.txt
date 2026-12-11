@@ -1,18 +1,18 @@
-..............................                                           [100%]
+..........................................                               [100%]
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.13.5-final-0 ________________
 
 Name                   Stmts   Miss  Cover   Missing
 ----------------------------------------------------
 eventora/__init__.py       0      0   100%
-eventora/app.py           76      7    91%   19, 91-96
+eventora/app.py           79      7    91%   19, 95-100
 eventora/auth.py          43      1    98%   49
 eventora/bookings.py      43      1    98%   19
 eventora/cli.py           35      2    94%   27-28
 eventora/db.py            27      0   100%
 eventora/errors.py         4      0   100%
-eventora/events.py        73      2    97%   75, 81
+eventora/events.py        80      2    98%   75, 89
 eventora/schemas.py       31      0   100%
 ----------------------------------------------------
-TOTAL                    332     13    96%
-30 passed in 8.27s
+TOTAL                    342     13    96%
+42 passed in 19.52s
