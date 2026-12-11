@@ -159,7 +159,7 @@ function EventForm({ draft, editing, onChange, onSubmit, onReset, busy }) {
             h(Button, { type: 'submit', disabled: busy }, editing ? 'Save changes' : 'Create event'),
             editing && h(Button, { type: 'button', className: 'secondary', onClick: onReset, disabled: busy }, 'Cancel edit')));
 }
-function Admin({ events, draft, editing, onChange, onSubmit, onReset, onEdit, onDelete, onAddSeats, busy }) {
+function Admin({ events, draft, editing, onChange, onSubmit, onReset, onEdit, onDelete, onChangeSeats, busy }) {
     return h('section', { className: 'section' },
         h('p', { className: 'eyebrow' }, 'ADMINISTRATION'),
         h('h1', { className: 'page-heading' }, 'Manage events'),
@@ -176,15 +176,16 @@ function Admin({ events, draft, editing, onChange, onSubmit, onReset, onEdit, on
                 h('div', { className: 'flex flex-wrap gap-2' },
                     h(Button, { className: 'secondary', onClick: () => onEdit(e), disabled: busy }, 'Edit'),
                     h('form', { className: 'seat-form', onSubmit: ev => {
-            ev.preventDefault();
-            const form = ev.currentTarget;
-            onAddSeats(e, form.elements.seats.value).then(ok => {
-                if (ok)
-                    form.reset();
-            });
-        } },
-                        h('input', { name: 'seats', type: 'number', min: 1, max: 10000000, step: 1, required: true, placeholder: 'Seats', 'aria-label': `Seats to add to ${e.name}` }),
-                        h(Button, { type: 'submit', className: 'secondary', disabled: busy }, 'Add seats')),
+                        ev.preventDefault();
+                        const form = ev.currentTarget;
+                        const operation = ev.nativeEvent.submitter?.value === 'remove' ? 'remove' : 'add';
+                        onChangeSeats(e, form.elements.seats.value, operation).then(ok => {
+                            if (ok) form.reset();
+                        });
+                    } },
+                        h('input', { name: 'seats', type: 'number', min: 1, max: 10000000, step: 1, required: true, placeholder: 'Seats', 'aria-label': `Seat adjustment for ${e.name}` }),
+                        h(Button, { type: 'submit', value: 'add', className: 'secondary', disabled: busy }, 'Add seats'),
+                        h(Button, { type: 'submit', value: 'remove', className: 'secondary', disabled: busy || e.seats_available === 0 }, 'Remove seats')),
                     h(Button, { className: 'danger', onClick: () => onDelete(e), disabled: busy }, 'Delete'))))) : h('div', { className: 'empty' }, 'No upcoming events. Create your first event above.'));
 }
 class App extends React.Component {
@@ -354,15 +355,26 @@ class App extends React.Component {
             await this.loadPage('admin');
         });
     }
-    addSeats(event, value) {
+    changeSeats(event, value, operation) {
+        const removing = operation === 'remove';
         if (!validQuantity(value, 10000000)) {
             this.notify('Enter a positive whole number of seats.', 'error');
             return Promise.resolve(false);
         }
+        if (removing && Number(value) > event.seats_available) {
+            this.notify('Cannot remove more seats than are currently available.', 'error');
+            return Promise.resolve(false);
+        }
+        if (removing && !window.confirm(`Remove ${value} available seat(s) from ${event.name}? Confirmed bookings will not change.`))
+            return Promise.resolve(false);
         return this.action(async () => {
-            await request(`/events/${event.id}/add-seats`, this.token(), 'POST', { seats: Number(value) });
-            this.notify('Seats added.');
+            await request(`/events/${event.id}/${removing ? 'remove-seats' : 'add-seats'}`, this.token(), 'POST', { seats: Number(value) });
+            this.notify(removing ? 'Seats removed.' : 'Seats added.');
             await this.loadPage('admin');
+        }).then(async ok => {
+            // Refresh if another customer changed inventory while this page was open.
+            if (!ok && this.state.session) await this.loadPage('admin');
+            return ok;
         });
     }
     render() {
@@ -399,7 +411,7 @@ class App extends React.Component {
                             h('div', null, h('p', { className: 'eyebrow' }, 'DISCOVER'), h('h2', null, 'Upcoming events')),
                             h('span', { className: 'muted text-sm' }, `${s.events.length} event${s.events.length === 1 ? '' : 's'}`)),
                         s.loading ? h('p', { className: 'empty', role: 'status' }, 'Loading events…') : s.events.length ? h('div', { className: 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3' },
-                            ...s.events.map(e => h(EventCard, { key: e.id, event: e, now: s.now, onBook: e => this.openBooking(e) }))) : h('div', { className: 'empty' }, h('h3', null, 'No events found'), h('p', null, 'Try clearing your filters or check back later.')))) : s.page === 'bookings' ? s.loading ? h('p', { className: 'empty' }, 'Loading bookings…') : h(MyBookings, { bookings: s.bookings, now: s.now, busy: s.busy, onCancel: b => this.cancelBooking(b) }) : s.loading ? h('p', { className: 'empty' }, 'Loading events…') : h(Admin, { events: s.events, draft: s.draft, editing: s.editing, busy: s.busy, onChange: (k, v) => this.changeDraft(k, v), onSubmit: e => this.saveEvent(e), onReset: () => this.resetDraft(), onEdit: e => this.editEvent(e), onDelete: e => this.deleteEvent(e), onAddSeats: (e, v) => this.addSeats(e, v) })),
+                            ...s.events.map(e => h(EventCard, { key: e.id, event: e, now: s.now, onBook: e => this.openBooking(e) }))) : h('div', { className: 'empty' }, h('h3', null, 'No events found'), h('p', null, 'Try clearing your filters or check back later.')))) : s.page === 'bookings' ? s.loading ? h('p', { className: 'empty' }, 'Loading bookings…') : h(MyBookings, { bookings: s.bookings, now: s.now, busy: s.busy, onCancel: b => this.cancelBooking(b) }) : s.loading ? h('p', { className: 'empty' }, 'Loading events…') : h(Admin, { events: s.events, draft: s.draft, editing: s.editing, busy: s.busy, onChange: (k, v) => this.changeDraft(k, v), onSubmit: e => this.saveEvent(e), onReset: () => this.resetDraft(), onEdit: e => this.editEvent(e), onDelete: e => this.deleteEvent(e), onChangeSeats: (e, v, operation) => this.changeSeats(e, v, operation) })),
             s.bookingEvent && h(BookingDialog, { event: s.bookingEvent, quantity: s.quantity, now: s.now, busy: s.busy, onChange: quantity => this.setState({ quantity }), onClose: () => this.setState({ bookingEvent: null }), onSubmit: e => this.confirmBooking(e) }),
             h('footer', { className: 'footer' }, h(Brand), h('span', null, 'Eventora · Event Ticket Booking System')));
     }

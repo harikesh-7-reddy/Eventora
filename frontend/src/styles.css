@@ -552,6 +552,7 @@ h3 {
 }
 .seat-form {
   display:flex;
+  flex-wrap:wrap;
   gap:5px
 }
 .seat-form input {
