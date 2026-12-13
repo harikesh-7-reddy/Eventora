@@ -10,3 +10,9 @@ node_modules/
 frontend/dist/
 frontend/vendor/
 *.bundle
+
+.venv-*/
+.env.*
+*.zip
+*.db
+*.sqlite

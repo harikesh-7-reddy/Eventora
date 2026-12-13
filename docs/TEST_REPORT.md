@@ -1,60 +1,93 @@
-# Eventora verification report
+# Eventora – Final Test Report
 
-Execution date: 10 December 2026 (container UTC). These are observed test results, not predicted outcomes.
+**Assessment:** Incubyte Software Craftsperson Apprenticeship – Event Ticket Booking System  
+**Verification:** 13 December 2026, local Windows environment  
+**Status:** All executed automated checks passed after the browser test locator correction.
 
-## Automated tests
+## 1. Execution environment
 
-| Suite | Result | Coverage |
-|---|---|---|
-| Backend (pytest + pytest-cov) | 30 passed, 0 failed | 96% statement coverage across `eventora` |
-| Frontend (Node test runner) | 5 passed, 0 failed | Coverage not measured |
+- Windows (win32), Python 3.11.3
+- pytest 9.0.2, pytest-cov 7.0.0
+- Node.js 24.16.0, npm 12.0.1 (reported during local setup)
+- Playwright 1.66.0 with Chromium
+- Persistent SQLite database; automated tests use isolated test data
 
-Raw logs: [backend](backend-tests.txt), [frontend](frontend-tests.txt).
+## 2. Results
 
-Backend tests cover registration, case-insensitive email uniqueness, credentials, auth, privilege escalation, event CRUD and event-code uniqueness, combined filters, permissions, validation, seat additions, exact event start, price snapshots, strict ticket count, sold-out and past events, booking ownership, double and concurrent cancellation, concurrent booking, transactional rollback, database persistence and stock-safe event edits. CLI tests cover administrator creation, password confirmation and repeated demo seeding.
+| Suite | Passed | Failed | Result |
+| --- | ---: | ---: | --- |
+| Backend automated tests | 68 | 0 | PASS |
+| Frontend helper tests | 10 | 0 | PASS |
+| Browser regression scenario groups | 4 | 0 | PASS |
 
-## Observed TDD cycles
+Backend runtime: 65.13 seconds. Frontend runtime: approximately 0.86 seconds. Browser runtime was not reported. The browser groups contain multiple workflow checks and are reported separately rather than counted as individual unit tests.
 
-| Phase | Red observation | Green observation |
-|---|---|---|
-| Authentication | Missing app module prevented collection | 5 passed |
-| Event management | 5 failed / 5 passed, missing routes | 10 passed |
-| Booking/cancellation | 14 failed / 10 passed, missing booking routes | 24 passed |
-| Inventory integrity | 1 failed / 27 passed, omitted seats in edit rejected | 28 passed |
-| Boundary refactor | Existing tests used as regression checks | 28 passed |
-| Frontend helpers | Module not found | 5 passed |
-| CLI follow-up tests | Added against implementation | 30 backend passed |
+## 3. Backend statement coverage
 
-The first failing test set for auth and frontend helpers failed during loading because the implementation did not exist yet. CLI tests were added after the CLI implementation, not claimed as TDD. The complete Git history contains the original test commits and implementation commits.
+| Module | Statements | Missed | Coverage |
+| --- | ---: | ---: | ---: |
+| `app.py` | 79 | 7 | 91% |
+| `auth.py` | 43 | 1 | 98% |
+| `bookings.py` | 43 | 0 | 100% |
+| `cli.py` | 35 | 2 | 94% |
+| `db.py` | 27 | 0 | 100% |
+| `errors.py` | 4 | 0 | 100% |
+| `events.py` | 80 | 1 | 99% |
+| `schemas.py` | 31 | 0 | 100% |
+| **Total** | **342** | **11** | **97%** |
 
-## Browser verification
+This is statement coverage, not branch coverage or a guarantee of defect-free software. The empty `__init__.py` is omitted from the table; it has zero statements.
 
-Observed with Chromium and the preinstalled React 16.0.0 UMD runtime, locally compiled Tailwind 4.1.10 and a running FastAPI server using a disposable SQLite file. The environment blocked direct Chromium navigation to the local server and npm downloads. The browser harness injected the actual built CSS/JS into a test document, supplied a test sessionStorage implementation, and bridged `fetch` requests to the real local server. This verifies rendered components and real backend responses, but is not a full normal-browser end-to-end test of the declared React 18 build. No browser exceptions were observed in the exercised flows.
+## 4. Requirements and risk coverage
 
-| Scenario | Observed result |
-|---|---|
-| Sign in and events list | Pass |
-| Name filter | Pass |
-| Book two tickets | Pass |
-| View own booking | Pass |
-| Cancel booking | Pass |
-| Admin create event | Pass |
-| Admin edit event | Pass |
-| Admin add seats | Pass |
-| Admin delete event | Pass |
-| Mobile 390px viewport | No horizontal overflow observed |
+| Area | Verified scenarios | Result |
+| --- | --- | --- |
+| Authentication | Registration, login, duplicate email, invalid credentials, password hashing, JWT expiry/signature/issuer, protected endpoints, privilege escalation | PASS |
+| Events | Admin CRUD, required fields, unique IDs and event codes, duplicate updates, upcoming events, individual and combined filters | PASS |
+| Capacity | Add seats, remove only available seats, reject invalid quantities and excessive removals, protect confirmed bookings | PASS |
+| Booking | Valid quantities, sold-out and past events, invalid and excessive quantities, exact price calculation, historical price and booking ownership | PASS |
+| Cancellation | Owner-only access, before-start boundary, cancelled status, restore inventory once, concurrent cancellation | PASS |
+| Concurrency | Competing bookings for the last seat, competing removal and booking, parallel removals, concurrent duplicate event creation | PASS |
+| Persistence | Database survives app recreation, failed booking insert rolls back inventory, event deletion retains booking history | PASS |
+| Frontend helpers | Booking and cancellation eligibility, quantity validation, search encoding, date conversion and INR formatting | PASS |
+| Browser workflows | Admin and customer flows, filters, booking, cancellation, refresh, mobile overflow, deletion and uncaught errors | PASS |
 
-Screenshots are real captures from that harness. The actual React 18 package installation and direct browser run have **not** been verified in this environment. Frontend registration, all filter combinations through the UI, keyboard-only modal behavior and real browser storage after refresh remain to be manually checked. The backend and helper tests do not depend on those package downloads.
+## 5. Browser regression output
 
-## Scope and known limitations
+```text
+PASS: admin creation, editing, capacity changes and over-removal rejection
+PASS: customer registration, filters, quantity validation, booking, sold out, cancellation and refresh
+PASS: mobile viewport overflow check
+PASS: deletion and no uncaught browser errors
+```
 
-No load benchmark, penetration test, hosted deployment, payment integration, email notifications or multi-instance production deployment was performed. SQLite concurrency was tested for competing requests, not high-volume throughput. The project is intended as a local kata implementation, not an audited production ticketing system. The test report should be updated with the applicant's local test results before submission.
+An earlier browser run could not start because Chromium installation was incomplete. Once the browser was installed, a Category dropdown locator timed out. The locator was corrected in the automation script, and the subsequent run produced all four PASS messages above. These earlier failures are not omitted or represented as successful runs.
 
-## Seat-removal upgrade (11 December 2026)
+## 6. Reproduce the tests
 
-- Red: all 12 newly added API tests failed before the remove-seats route existed.
-- Green: all 12 passed after the backend implementation.
-- Full regression: 42 backend tests passed, 96% statement coverage; 5 existing frontend helper tests passed.
-- New tests cover removal of unbooked inventory, zero remaining seats, preserved confirmed bookings, restoration after cancellation, invalid input, authorization, missing/deleted events, excessive removal, simultaneous booking versus removal of the final seat, and competing removals.
-- Frontend JavaScript syntax check passed. The updated React admin UI was not run in a browser in this upgrade environment; the prior screenshots show the old UI. Rebuild locally, manually verify Add seats and Remove seats, and refresh the admin screenshot before submission.
-- Raw logs: [red](remove-seats-red.txt), [green](remove-seats-green.txt), [full backend regression](backend-tests.txt), [frontend helper tests](frontend-tests.txt).
+From the project root in PowerShell, with the Python virtual environment activated and the dependencies installed:
+
+```powershell
+cd backend
+python -m pytest -v --cov=eventora --cov-report=term-missing --cov-report=html
+cd ..\frontend
+npm test
+npm run build
+cd ..
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/regression_browser.py
+```
+
+The HTML backend coverage report is generated at `backend/htmlcov/index.html`.
+
+## 7. Notes and limitations
+
+- The backend run reported one third-party Starlette/AnyIO deprecation warning; no tests failed.
+- The expanded requirements regression tests were added after the relevant functionality was implemented. They are regression tests, not evidence of the original red phase of TDD. The original development commits preserve the earlier test-first cycles.
+- This is a local kata, not a production load benchmark or a security audit. High-volume throughput, multiple production instances, payment processing, broad cross-browser/device coverage and accessibility conformance were not verified by this run.
+- The results above are based on the applicant's shared Windows terminal output and final browser automation output, not an independent rerun of the applicant's machine.
+
+## 8. Conclusion
+
+All 68 backend tests, 10 frontend helper tests and four browser regression groups completed successfully in the final reported runs. The results provide evidence for the core functional requirements, transactional inventory integrity and key error conditions. Further testing is appropriate before a production release.

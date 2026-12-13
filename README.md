@@ -49,12 +49,12 @@ Visit **http://127.0.0.1:8000/** for the application, or **http://127.0.0.1:8000
 | Area | Implementation |
 |---|---|
 | Authentication | Customer registration, Argon2 password hashing, JWT login, server-side role checks, private admin provisioning |
-| Events | Create, view upcoming, update, soft-delete, add seats; case-insensitive unique codes |
+| Events | Create, view upcoming, update, soft-delete, add and remove seats; case-insensitive unique codes |
 | Search | Name and venue substring, category, inclusive UTC date/time range, price range; filters combine with AND |
 | Booking | Positive strict integer ticket count, enough available seats, future event, atomic stock decrement and booking insert, immutable total price |
 | Cancellation | Owner-only, confirmed bookings only, before event starts, atomic restoration, double cancellation protection |
 | Frontend | Responsive React SPA with Tailwind utilities and custom CSS; register/login, events, filtering, ticket quantity, bookings, admin forms |
-| Testing | Pytest API and persistence tests, concurrent booking/cancellation, rollback, browser smoke harness, Node frontend helper tests |
+| Testing | Pytest API and persistence tests, concurrent booking/cancellation, rollback, Playwright browser regression, Node frontend helper tests |
 
 ## Architecture and engineering decisions
 
@@ -118,13 +118,27 @@ From `frontend`:
 npm test
 ```
 
-Latest recorded execution: **42 backend tests passed, 96% statement coverage; 5 frontend helper tests passed**. The seat-removal upgrade added 12 backend tests, including simultaneous removal and booking. The updated admin UI requires a local browser check. See [test report](docs/TEST_REPORT.md) and the raw [backend](docs/backend-tests.txt) and [frontend](docs/frontend-tests.txt) logs. A fresh Git repository contains real red and green executions for auth, events, bookings and stock-safe editing, followed by refactoring. The first test commit failed on the missing app module; later red commits showed missing routes or the specified failing behavior. The history is not backdated or manufactured after implementation.
+Latest recorded Windows execution (13 December 2026): **68 backend tests passed, 97% statement coverage; 10 frontend helper tests passed; all four Playwright browser regression scenario groups passed.** The browser groups contain multiple assertions and are counted separately. See [final test report](docs/TEST_REPORT.md) and [testing instructions](TESTING.md). The original test-first development commits and the later regression tests serve different purposes; the later regression tests were added after implementation.
 
-For an additional browser smoke test, use an isolated database and seed it, create an admin and customer account, then install Playwright (`python -m pip install playwright`, `python -m playwright install chromium`). From the project root set `EVENTORA_BROWSER_URL`, `EVENTORA_ADMIN_EMAIL`, `EVENTORA_CUSTOMER_EMAIL`, and `EVENTORA_BROWSER_PASSWORD` (use the same disposable test password for both test accounts) and run `python scripts/browser_smoke.py` while the server is running. This optional script modifies bookings. Never use a live database. Local browser verification during generation used the offline compatibility harness described in the report; run this normal browser script with the declared React 18 dependency before submission.
+To generate an HTML coverage report, run from `backend`:
+
+```bash
+python -m pytest -v --cov=eventora --cov-report=term-missing --cov-report=html
+```
+
+Open `backend/htmlcov/index.html` from the repository root. To run the browser regression, first build the frontend, return to the root with the virtual environment active, then run:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/regression_browser.py
+```
+
+The regression script starts an isolated local server with a temporary database. It does not require the normal Eventora server to be running. An incomplete Chromium download and a category locator timeout were resolved before the successful Windows browser run. The backend run emitted one dependency deprecation warning. The coverage metric is statement coverage, not proof that every possible defect has been eliminated.
 
 ## Screenshots
 
-Actual screenshots captured by the local browser harness against the running API and seeded SQLite database. The offline harness used React 16.0.0 because package downloads were unavailable; the declared build uses React 18.3.1. Re-run locally and replace screenshots if your installed version renders differently.
+Screenshots below were captured by the applicant on the locally running Windows application, using demo data. The booking-history screenshot is from the administrator's own bookings.
 
 | Screen | Screenshot |
 |---|---|
@@ -132,34 +146,32 @@ Actual screenshots captured by the local browser harness against the running API
 | Browse | [Upcoming events](docs/events.png) |
 | Choose tickets | [Booking dialog](docs/booking.png) |
 | View booking history | [My bookings](docs/my-bookings.png) |
-| Manage events | [Admin](docs/admin.png) |
-| Mobile | [Responsive view](docs/mobile.png) |
+| Create events | [Admin](docs/admin.png) |
+| Manage available inventory | [Add and remove seats](docs/remove-seats.png) |
 
 ## My AI Usage
+ChatGPT generated most of the initial application code, automated tests and documentation. I used it to understand the requirements, explore implementation approaches, troubleshoot errors and improve the application.
 
-**Tool used:** ChatGPT (GPT-6.2). This initial implementation and Git history were substantially generated by ChatGPT at the applicant's request. ChatGPT generated the architecture, code, tests, test-first development sequence, frontend design, documentation and packaging, ran test commands, debugged the build and created the local screenshots. Each AI-assisted commit contains the required `Co-authored-by: ChatGPT <AI@users.noreply.github.com>` trailer. No other AI tool was used by this generation session. In a follow-up, the applicant identified missing seat removal during exploratory testing and requested an upgrade. ChatGPT wrote and ran failing tests before implementing the remove-seats API, then added the admin UI control, reran the test suite and packaged the update.
+My contribution included running the project locally, manually testing customer and administrator workflows, identifying the need for a Remove Seats feature and testing the last-ticket booking scenario.
 
-**Impact on workflow:** AI accelerated initial implementation and helped identify risks such as overselling, stale stock edits, double cancellations and rollback. AI output still requires human verification: the frontend dependencies could not be installed from the package registry in the generation environment and the normal browser setup must be verified locally. The applicant must review and understand the code, reproduce tests and make their own improvements or corrections as appropriate. Do not claim independent work that was not performed.
-
-**Applicant reflection to complete before submission:** describe what you personally reviewed, tested, changed and learned; describe any other AI tools or sessions truthfully. Add complete unedited assessment chat histories or permitted public share links to `prompts/`. See [prompts instructions](prompts/README.md). This README does not replace raw chat histories and no history has been fabricated. The repository is not submission-complete until those histories are included and the local build is verified.
-
+I also executed the backend, frontend and browser regression tests on my Windows computer. AI helped accelerate development, but practical testing was necessary to identify issues and verify the implementation. I still need to strengthen my understanding of the underlying code so that I can independently maintain and extend the application.
 ## Submission instructions
 
 Clone the provided Git bundle to retain the original history, rather than initializing the source ZIP as a new repository:
 
 ```bash
-git clone Ch_Harikesh_Reddy.bundle eventora
+git clone Eventora_Updated.bundle eventora
 cd eventora
 git log --oneline
 ```
 
-After reviewing and running the project, add the actual prompts history and your truthful reflection, and commit all changes. For any AI-assisted commit, use the co-author trailer. Submit a public GitHub repository or create a fresh bundle from the updated repository:
+After cloning, apply the latest regression-test files, corrected browser script and final documentation. Add the actual prompts history and your truthful reflection, review the staged files, and commit all intended changes. For any AI-assisted commit, use the co-author trailer. Submit a public GitHub repository or create a fresh bundle from the updated repository:
 
 ```bash
-git add -A
+git add README.md TESTING.md backend/tests frontend/src scripts docs prompts
 git commit -m "docs: add assessment chat history and applicant verification" -m "Co-authored-by: ChatGPT <AI@users.noreply.github.com>"
 git bundle create Ch_Harikesh_Reddy.bundle --all
 git bundle verify Ch_Harikesh_Reddy.bundle
 ```
 
-Upload the updated bundle or submit the public repository link as instructed by Incubyte. Do not include passwords, JWT secrets, real user data or virtual environments. Deployment is optional and has not been performed. The initial bundle is an implementation handoff, not a final assessment submission.
+Upload the updated bundle or submit the public repository link as instructed by Incubyte. Do not include passwords, JWT secrets, real user data or virtual environments. Deployment is optional and has not been performed. The earlier bundle is an implementation handoff; it is not the final assessment submission until the latest changes and required histories are committed.
