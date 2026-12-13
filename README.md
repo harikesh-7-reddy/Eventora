@@ -155,23 +155,3 @@ ChatGPT generated most of the initial application code, automated tests and docu
 My contribution included running the project locally, manually testing customer and administrator workflows, identifying the need for a Remove Seats feature and testing the last-ticket booking scenario.
 
 I also executed the backend, frontend and browser regression tests on my Windows computer. AI helped accelerate development, but practical testing was necessary to identify issues and verify the implementation. I still need to strengthen my understanding of the underlying code so that I can independently maintain and extend the application.
-## Submission instructions
-
-Clone the provided Git bundle to retain the original history, rather than initializing the source ZIP as a new repository:
-
-```bash
-git clone Eventora_Updated.bundle eventora
-cd eventora
-git log --oneline
-```
-
-After cloning, apply the latest regression-test files, corrected browser script and final documentation. Add the actual prompts history and your truthful reflection, review the staged files, and commit all intended changes. For any AI-assisted commit, use the co-author trailer. Submit a public GitHub repository or create a fresh bundle from the updated repository:
-
-```bash
-git add README.md TESTING.md backend/tests frontend/src scripts docs prompts
-git commit -m "docs: add assessment chat history and applicant verification" -m "Co-authored-by: ChatGPT <AI@users.noreply.github.com>"
-git bundle create Ch_Harikesh_Reddy.bundle --all
-git bundle verify Ch_Harikesh_Reddy.bundle
-```
-
-Upload the updated bundle or submit the public repository link as instructed by Incubyte. Do not include passwords, JWT secrets, real user data or virtual environments. Deployment is optional and has not been performed. The earlier bundle is an implementation handoff; it is not the final assessment submission until the latest changes and required histories are committed.
